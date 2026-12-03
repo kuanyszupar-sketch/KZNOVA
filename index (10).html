@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaRescue</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#6b7480;--line:#e4e7ec;--accent:#2f6bff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1013;--card:#171a1f;--text:#eceff3;--muted:#8d96a3;--line:#262b33;--accent:#6c97ff}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);
+  background:
+    radial-gradient(900px 500px at 8% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),
+    radial-gradient(700px 420px at 100% 0,color-mix(in srgb,var(--accent) 8%,transparent),transparent),
+    var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:20px}
+.logo span{color:var(--accent)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 28px;max-width:520px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#map{height:460px}
+@media(max-width:820px){#map{height:340px}}
+.side{padding:20px;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:600}
+.primary{background:var(--accent);color:#fff}
+.primary:disabled{opacity:.5;cursor:default}
+.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.status{font-size:13px;color:var(--muted);min-height:18px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.item:hover{border-color:var(--accent)}
+.item.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.item b{display:block;font-size:15px}
+.item small{color:var(--muted)}
+.tag{display:inline-block;font-size:11px;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.leaflet-container{font-family:inherit;background:var(--line)}
+.me{width:16px;height:16px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(10,132,255,.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">Nova<span>Rescue</span></div></header>
+
+  <h1>Доставка под землёй.<br>Прямо в ваш двор.</h1>
+  <p class="sub">Определите, где вы находитесь, и мы покажем ближайший постамат. Заказ из заведения, аптеки или из другого города приедет туда по подземной сети.</p>
+
+  <div class="grid">
+    <div class="card"><div id="map"></div></div>
+    <div class="card side">
+      <button class="primary" id="locate">Определить моё местоположение</button>
+      <div class="status" id="status">Показаны постаматы около центра города.</div>
+      <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="ghost" id="go" disabled>Выберите постамат</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+// Демо-постаматы (Астана). Позже загружайте из Supabase: таблицы postamats + residential_complexes.
+const POSTAMATS = [
+  { id: 'p1', name: 'ЖК Алатау · подъезд А',  lat: 51.1283, lng: 71.4304 },
+  { id: 'p2', name: 'ЖК Сарыарка · двор',      lat: 51.1801, lng: 71.4460 },
+  { id: 'p3', name: 'ЖК Нура · главный вход',  lat: 51.1605, lng: 71.4704 },
+  { id: 'p4', name: 'ЖК Жайлау · подъезд Б',   lat: 51.0900, lng: 71.4150 },
+  { id: 'p5', name: 'ЖК Тулпар · паркинг',     lat: 51.1330, lng: 71.4000 }
+];
+const CENTER = { lat: 51.1694, lng: 71.4491 };
+
+const map = L.map('map', { zoomControl: false }).setView([CENTER.lat, CENTER.lng], 12);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '© OpenStreetMap'
+}).addTo(map);
+
+const markers = {};
+POSTAMATS.forEach(p => {
+  markers[p.id] = L.circleMarker([p.lat, p.lng], {
+    radius: 9, color: '#fff', weight: 3, fillColor: '#2f6bff', fillOpacity: 1
+  }).addTo(map).bindTooltip(p.name).on('click', () => choose(p.id));
+});
+
+let user = null, userMarker = null, line = null, selected = null;
+
+function dist(a, b) { // метры, формула гаверсинусов
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 +
+            Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmt = m => m < 1000 ? Math.round(m) + ' м' : (m / 1000).toFixed(1) + ' км';
+
+function render() {
+  const from = user || CENTER;
+  const sorted = POSTAMATS.map(p => ({ ...p, d: dist(from, p) })).sort((a, b) => a.d - b.d);
+  document.getElementById('list').innerHTML = sorted.slice(0, 3).map((p, i) =>
+    `<div class="item ${p.id === selected ? 'sel' : ''}" data-id="${p.id}">
+       <b>${p.name}${i === 0 && user ? '<span class="tag">ближайший</span>' : ''}</b>
+       <small>${fmt(p.d)} ${user ? 'от вас' : 'от центра'}</small>
+     </div>`).join('');
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => choose(el.dataset.id));
+
+  Object.entries(markers).forEach(([id, m]) =>
+    m.setStyle({ fillColor: id === selected ? '#16a34a' : '#2f6bff' }));
+
+  if (line) { map.removeLayer(line); line = null; }
+  if (user) line = L.polyline([[user.lat, user.lng], [sorted[0].lat, sorted[0].lng]],
+    { color: '#2f6bff', weight: 2, dashArray: '6 8' }).addTo(map);
+  return sorted;
+}
+
+function choose(id) {
+  selected = id;
+  const p = POSTAMATS.find(x => x.id === id);
+  map.flyTo([p.lat, p.lng], 15, { duration: .6 });
+  render();
+  const go = document.getElementById('go');
+  go.disabled = false; go.className = 'primary'; go.textContent = 'Доставить в: ' + p.name;
+}
+
+document.getElementById('go').onclick = () => {
+  const p = POSTAMATS.find(x => x.id === selected);
+  // Здесь подключается заказ: передайте p.id в create_delivery(..., p_dest_postamat_id)
+  alert('Выбран постамат: ' + p.name);
+};
+
+document.getElementById('locate').onclick = () => {
+  const st = document.getElementById('status');
+  if (!navigator.geolocation) { st.textContent = 'Браузер не поддерживает геолокацию.'; return; }
+  st.textContent = 'Определяем местоположение…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    user = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    if (userMarker) map.removeLayer(userMarker);
+    userMarker = L.marker([user.lat, user.lng], {
+      icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [16, 16] })
+    }).addTo(map);
+    const nearest = render()[0];
+    map.fitBounds([[user.lat, user.lng], [nearest.lat, nearest.lng]], { padding: [60, 60], maxZoom: 15 });
+    st.textContent = 'Ближайший постамат: ' + nearest.name + ', ' + fmt(nearest.d) + '.';
+  }, err => {
+    st.textContent = err.code === 1
+      ? 'Доступ к геолокации запрещён. Разрешите его в настройках браузера.'
+      : 'Не удалось определить местоположение. Выберите постамат на карте.';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+};
+
+render();
+</script>
+</body>
+</html>
