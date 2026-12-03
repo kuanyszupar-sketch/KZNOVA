@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NovaRescue</title>
+<title>NovaRescue — подземная доставка</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#6b7480;--line:#e4e7ec;--accent:#2f6bff}
@@ -12,35 +12,50 @@
 body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);
  background:radial-gradient(900px 500px at 8% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),
  radial-gradient(700px 420px at 100% 0,color-mix(in srgb,var(--accent) 8%,transparent),transparent),var(--bg)}
-.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
-.logo{font-weight:700;font-size:20px;letter-spacing:-.02em}.logo span{color:var(--accent)}
-nav button{background:none;color:var(--muted);padding:8px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.02em;cursor:pointer}.logo span{color:var(--accent)}
+nav{display:flex;gap:6px}nav button{background:none;color:var(--muted);padding:8px 14px}
 nav button.on{color:var(--text);background:var(--card);border:1px solid var(--line)}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
-h2{margin:0 0 14px;font-size:18px}
-.sub{color:var(--muted);margin:0 0 24px;max-width:540px;line-height:1.5}
-.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.pad{padding:20px;display:flex;flex-direction:column;gap:12px}
-#map{height:440px}@media(max-width:820px){#map{height:320px}}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0 0 10px}
+h2{margin:0 0 12px;font-size:18px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:540px;line-height:1.5}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:600}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:600}
 .primary{background:var(--accent);color:#fff}.primary:disabled{opacity:.5;cursor:default}
 .ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
 input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
 label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
-.status{font-size:13px;color:var(--muted);min-height:18px}
-.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.chip{white-space:nowrap;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 16px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.card.click{cursor:pointer;transition:transform .15s,border-color .15s}.card.click:hover{transform:translateY(-2px);border-color:var(--accent)}
+.pic{position:relative;aspect-ratio:4/3;display:grid;place-items:center;font-size:54px;overflow:hidden;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--card)),color-mix(in srgb,var(--accent) 5%,var(--card)))}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.body small,.muted{color:var(--muted)}
+.price{font-weight:700}
+.step{display:flex;align-items:center;gap:10px;margin-top:6px}
+.step button{width:34px;height:34px;padding:0;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.back{background:none;color:var(--accent);padding:0 0 14px}
+.pad{padding:20px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+#map{height:380px}
+.item{border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer}
 .item:hover,.item.sel{border-color:var(--accent)}.item.sel{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.item b{display:block}.item small{color:var(--muted)}
 .tag{font-size:11px;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.row input{width:70px}
-.err{color:#d93025;font-size:14px}.ok{border:1px solid var(--accent);border-radius:14px;padding:14px;line-height:1.6}
-.ev{font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin-left:4px}
-.hide{display:none}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.status{font-size:13px;color:var(--muted);min-height:18px}
+.err{color:#d93025;font-size:14px}.ok{border:1px solid var(--accent);border-radius:14px;padding:14px;line-height:1.7}
+.ev{font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:2px 0 0 4px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px;display:none;justify-content:center;
+ background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:900}
+#bar .in{width:100%;max-width:1040px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hide{display:none!important}
 .leaflet-container{font-family:inherit;background:var(--line)}
 .me{width:16px;height:16px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(10,132,255,.25)}
 </style>
@@ -48,35 +63,37 @@ label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">Nova<span>Rescue</span></div>
-    <nav><button class="on" data-tab="order">Заказать</button><button data-tab="track">Мои доставки</button></nav>
+    <div class="logo" id="logo">Nova<span>Rescue</span></div>
+    <nav><button class="on" data-v="home">Магазин</button><button data-v="track">Мои доставки</button></nav>
   </header>
 
-  <section id="tab-order">
+  <section id="v-home">
     <h1>Доставка под землёй.<br>Прямо в ваш двор.</h1>
-    <p class="sub">Определите, где вы, выберите ближайший постамат и оформите доставку из заведения, аптеки или из другого города.</p>
+    <p class="sub">Еда, аптеки, медицинские документы, магазины и посылки из других городов. Робот привезёт заказ в постамат вашего ЖК.</p>
+    <div class="chips" id="chips"></div>
+    <div class="cards" id="partners"></div>
+  </section>
+
+  <section id="v-partner" class="hide">
+    <button class="back" id="back">← Все заведения</button>
+    <h2 id="pname"></h2>
+    <div class="cards" id="items"></div>
+  </section>
+
+  <section id="v-checkout" class="hide">
+    <button class="back" id="back2">← Назад</button>
     <div class="grid">
       <div class="card"><div id="map"></div></div>
       <div class="card pad">
-        <button class="primary" id="locate">Определить моё местоположение</button>
+        <button class="primary" id="locate">📍 Определить моё местоположение</button>
         <div class="status" id="status"></div>
         <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
       </div>
     </div>
-
-    <div class="card pad">
-      <h2>Оформление доставки</h2>
-      <label>Тип доставки
-        <select id="kind">
-          <option value="intracity">Из заведения по городу (напрямую роботом)</option>
-          <option value="intercity">Посылка из другого города (через хаб)</option>
-        </select>
-      </label>
-      <div id="intra">
-        <label>Заведение <select id="partner"></select></label>
-        <div id="items" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
-      </div>
-      <div id="inter" class="hide" style="display:none;flex-direction:column;gap:10px">
+    <div class="card pad" style="margin-top:16px">
+      <h2>Оформление</h2>
+      <div id="summary"></div>
+      <div id="parcel" class="hide" style="display:flex;flex-direction:column;gap:10px">
         <label>Город отправки <input id="city" placeholder="Например, Алматы"></label>
         <label>Что отправляется <input id="desc" placeholder="Коробка с одеждой"></label>
         <label>Вес, кг <input id="weight" type="number" min="0" step="0.1"></label>
@@ -89,11 +106,13 @@ label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5
     </div>
   </section>
 
-  <section id="tab-track" class="hide">
+  <section id="v-track" class="hide">
     <h1>Мои доставки</h1>
     <div class="card pad"><input id="q" placeholder="Поиск по номеру NR-…"><div id="mine" style="display:flex;flex-direction:column;gap:10px"></div></div>
   </section>
 </div>
+
+<div id="bar"><div class="in"><div><b id="bcount"></b><div class="muted" id="btotal"></div></div><button class="primary" id="bgo">Оформить заказ</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -104,117 +123,180 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const cfg = window.NOVA_CONFIG || {};
 const live = cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('YOUR_PROJECT');
 const sb = live ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
-const STATUS = {Created:'Ожидает отправки',TruckToHub:'Грузовик едет в хаб',AtHub:'На хабе, сортировка',
-  WaitingRobot:'Ждёт робота',Underground:'Робот в пути под землёй',InPostamat:'В постамате',
-  Delivered:'Получено',Cancelled:'Отменено',Failed:'Не доставлено'};
-const CENTER = {lat:51.1694, lng:71.4491};
+const STATUS = {Created:'Ожидает отправки',TruckToHub:'Грузовик едет в хаб',AtHub:'На хабе, сортировка',WaitingRobot:'Ждёт робота',
+  Underground:'Робот в пути под землёй',InPostamat:'В постамате',Delivered:'Получено',Cancelled:'Отменено',Failed:'Не доставлено'};
+const TYPE = {restaurant:'Еда',pharmacy:'Аптека',clinic:'Клиника',shop:'Магазин',other:'Другое'};
+const CATS = [['all','Все'],['restaurant','Еда'],['pharmacy','Аптеки'],['clinic','Клиники'],['shop','Магазины']];
+const CENTER = {lat:51.1694,lng:71.4491};
 
-// Демо-данные: используются, пока не заполнен config.js
+// Демо-данные (пока не заполнен config.js)
+const DEMO = [
+ ['Нова Пицца','restaurant','🍕',[['Маргарита',3500,'🍕'],['Пепперони',4200,'🍕'],['Кола 0.5 л',700,'🥤']]],
+ ['Бешбармак Хаус','restaurant','🍲',[['Бешбармак',3200,'🍲'],['Плов',2400,'🍛'],['Айран',500,'🥛']]],
+ ['Суши Мори','restaurant','🍣',[['Ролл Филадельфия',3900,'🍣'],['Мисо-суп',1500,'🍜']]],
+ ['Аптека 24','pharmacy','💊',[['Парацетамол',600,'💊'],['Витамин C',1800,'🍊'],['Термометр',3500,'🌡️']]],
+ ['Поликлиника №5','clinic','🏥',[['Результаты анализов',0,'📄'],['Рецепт и медкарта',0,'📋']]],
+ ['Нова Маркет','shop','🛒',[['Молоко 1 л',650,'🥛'],['Хлеб',250,'🍞'],['Бананы, 1 кг',1400,'🍌']]],
+ ['Электро Нова','shop','🔌',[['Наушники',12000,'🎧'],['Powerbank 10000',9000,'🔋']]]];
+let PARTNERS = DEMO.map((d,i)=>({id:'d'+i,name:d[0],type:d[1],emoji:d[2],address:'Астана',
+  partner_items:d[3].map((x,j)=>({id:`d${i}_${j}`,title:x[0],price:x[1],emoji:x[2]}))}));
 let POSTAMATS = [
-  {id:'p1',name:'ЖК Алатау · подъезд А',lat:51.1283,lng:71.4304,complex_id:null},
-  {id:'p2',name:'ЖК Сарыарка · двор',lat:51.1801,lng:71.4460,complex_id:null},
-  {id:'p3',name:'ЖК Нура · главный вход',lat:51.1605,lng:71.4704,complex_id:null}];
-let PARTNERS = [{id:'d1',name:'Нова Пицца',partner_items:[{id:'i1',title:'Пицца Маргарита',price:3500}]}];
+ {id:'p1',name:'ЖК Алатау · подъезд А',lat:51.1283,lng:71.4304,complex_id:null},
+ {id:'p2',name:'ЖК Сарыарка · двор',lat:51.1801,lng:71.4460,complex_id:null},
+ {id:'p3',name:'ЖК Нура · главный вход',lat:51.1605,lng:71.4704,complex_id:null}];
 
-const map = L.map('map',{zoomControl:false}).setView([CENTER.lat,CENTER.lng],12);
-L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let cat='all', cur=null, mode='intracity', cart={partner:null,items:{}}, view='home';
 
-let markers = {}, user = null, userMarker = null, line = null, selected = null;
+const pic = (o,fb) => `<div class="pic"><span>${esc(o.emoji||fb)}</span>${o.image_url?`<img src="${esc(o.image_url)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const money = n => Number(n).toLocaleString('ru-RU')+' ₸';
 
+function show(v){
+  view=v;
+  ['home','partner','checkout','track'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='track'?'track':'home')));
+  updateBar(); window.scrollTo(0,0);
+  if (v==='checkout') initMap();
+  if (v==='track') loadMine();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('logo').onclick = () => show('home');
+$('back').onclick = () => show('home');
+$('back2').onclick = () => show(mode==='intercity'?'home':'partner');
+
+// ---- главная ----
+function renderCats(){
+  $('chips').innerHTML = CATS.map(c=>`<button class="chip ${c[0]===cat?'on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')
+    + `<button class="chip" id="parcelchip">📦 Посылка из другого города</button>`;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderCats();renderPartners();});
+  $('parcelchip').onclick = openParcel;
+}
+function renderPartners(){
+  const list = PARTNERS.filter(p=>cat==='all'||p.type===cat);
+  $('partners').innerHTML = (cat==='all'?`<div class="card click" data-parcel="1">${pic({},'📦')}<div class="body"><b>Посылка из другого города</b><small>Грузовик → хаб → подземная сеть → постамат</small></div></div>`:'')
+    + list.map(p=>`<div class="card click" data-p="${esc(p.id)}">${pic(p,'🏪')}<div class="body"><b>${esc(p.name)}</b><small>${esc(TYPE[p.type]||'')} · ${esc(p.address||'')}</small></div></div>`).join('');
+  document.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>openPartner(el.dataset.p));
+  const pc = document.querySelector('[data-parcel]'); if (pc) pc.onclick = openParcel;
+}
+
+// ---- заведение и корзина ----
+function openPartner(id){
+  cur = PARTNERS.find(p=>p.id===id);
+  $('pname').textContent = (cur.emoji||'')+' '+cur.name;
+  renderItems(); show('partner');
+}
+function renderItems(){
+  $('items').innerHTML = cur.partner_items.map(i=>{
+    const q = (cart.partner===cur.id && cart.items[i.id]) || 0;
+    return `<div class="card">${pic(i,'🍽️')}<div class="body"><b>${esc(i.title)}</b>${i.description?`<small>${esc(i.description)}</small>`:''}
+      <div class="price">${i.price>0?money(i.price):'Бесплатно'}</div>
+      <div class="step"><button data-i="${esc(i.id)}" data-d="-1">−</button><span>${q}</span><button data-i="${esc(i.id)}" data-d="1">+</button></div></div></div>`;
+  }).join('');
+  document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>setQty(b.dataset.i,+b.dataset.d));
+}
+function setQty(itemId,d){
+  if (cart.partner && cart.partner!==cur.id && count()>0) {
+    if (!confirm('В корзине товары другого заведения. Очистить корзину?')) return;
+    cart.items = {};
+  }
+  cart.partner = cur.id;
+  const q = Math.max(0, Math.min(99, (cart.items[itemId]||0)+d));
+  if (q) cart.items[itemId]=q; else delete cart.items[itemId];
+  renderItems(); updateBar();
+}
+const count = () => Object.values(cart.items).reduce((a,b)=>a+b,0);
+function cartLines(){
+  const p = PARTNERS.find(x=>x.id===cart.partner);
+  return p ? Object.entries(cart.items).map(([id,q])=>({q,...p.partner_items.find(i=>i.id===id)})) : [];
+}
+const total = () => cartLines().reduce((s,l)=>s+l.price*l.q,0);
+function updateBar(){
+  const n = count();
+  $('bar').style.display = (n>0 && view!=='checkout' && view!=='track') ? 'flex' : 'none';
+  $('bcount').textContent = n+' поз.'; $('btotal').textContent = money(total());
+}
+$('bgo').onclick = () => { mode='intracity'; openCheckout(); };
+function openParcel(){ mode='intercity'; openCheckout(); }
+
+function openCheckout(){
+  $('parcel').classList.toggle('hide', mode!=='intracity' ? false : true);
+  $('parcel').style.display = mode==='intercity' ? 'flex' : 'none';
+  $('summary').innerHTML = mode==='intercity'
+    ? '<div class="muted">Посылка из другого города: заполните данные ниже.</div>'
+    : cartLines().map(l=>`<div class="row"><span>${esc(l.emoji||'')} ${esc(l.title)} × ${l.q}</span><span>${money(l.price*l.q)}</span></div>`).join('')
+      + `<div class="row"><b>Итого</b><b>${money(total())}</b></div>`;
+  $('result').innerHTML=''; show('checkout');
+}
+
+// ---- карта и постаматы ----
+let map, markers={}, user=null, userMarker=null, line=null, selected=null;
 async function ensureSession(){
   const {data} = await sb.auth.getSession();
   if (data.session) return;
-  const {error} = await sb.auth.signInAnonymously();
-  if (error) throw error;
+  const {error} = await sb.auth.signInAnonymously(); if (error) throw error;
 }
-
+function initMap(){
+  if (!map) {
+    map = L.map('map',{zoomControl:false}).setView([CENTER.lat,CENTER.lng],12);
+    L.control.zoom({position:'bottomright'}).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    POSTAMATS.forEach(p=>{ markers[p.id] = L.circleMarker([p.lat,p.lng],{radius:9,color:'#fff',weight:3,fillColor:'#2f6bff',fillOpacity:1})
+      .addTo(map).bindTooltip(p.name).on('click',()=>choose(p.id)); });
+  }
+  setTimeout(()=>map.invalidateSize(),50); renderPostamats();
+}
 function dist(a,b){
-  const R=6371000, r=x=>x*Math.PI/180, dLa=r(b.lat-a.lat), dLn=r(b.lng-a.lng);
+  const R=6371000,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLn=r(b.lng-a.lng);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLn/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
 const fmt = m => m<1000 ? Math.round(m)+' м' : (m/1000).toFixed(1)+' км';
-
-function drawMarkers(){
-  Object.values(markers).forEach(m=>map.removeLayer(m)); markers = {};
-  POSTAMATS.forEach(p=>{
-    markers[p.id] = L.circleMarker([p.lat,p.lng],{radius:9,color:'#fff',weight:3,fillColor:'#2f6bff',fillOpacity:1})
-      .addTo(map).bindTooltip(p.name).on('click',()=>choose(p.id));
-  });
-}
-
-function render(){
-  const from = user || CENTER;
-  const sorted = POSTAMATS.map(p=>({...p,d:dist(from,p)})).sort((a,b)=>a.d-b.d);
-  $('list').innerHTML = sorted.slice(0,3).map((p,i)=>
-    `<div class="item ${p.id===selected?'sel':''}" data-id="${esc(p.id)}"><b>${esc(p.name)}${i===0&&user?'<span class="tag">ближайший</span>':''}</b>
-     <small>${fmt(p.d)} ${user?'от вас':'от центра'}</small></div>`).join('');
-  document.querySelectorAll('.item').forEach(el=>el.onclick=()=>choose(el.dataset.id));
+function renderPostamats(){
+  const from = user||CENTER;
+  const s = POSTAMATS.map(p=>({...p,d:dist(from,p)})).sort((a,b)=>a.d-b.d);
+  $('list').innerHTML = s.slice(0,4).map((p,i)=>`<div class="item ${p.id===selected?'sel':''}" data-id="${esc(p.id)}">
+    <b>${esc(p.name)}${i===0&&user?'<span class="tag">ближайший</span>':''}</b><small class="muted">${fmt(p.d)} ${user?'от вас':'от центра'}</small></div>`).join('');
+  document.querySelectorAll('#list .item').forEach(el=>el.onclick=()=>choose(el.dataset.id));
   Object.entries(markers).forEach(([id,m])=>m.setStyle({fillColor:id===selected?'#16a34a':'#2f6bff'}));
   if (line){map.removeLayer(line);line=null;}
-  if (user && sorted[0]) line = L.polyline([[user.lat,user.lng],[sorted[0].lat,sorted[0].lng]],{color:'#2f6bff',weight:2,dashArray:'6 8'}).addTo(map);
-  return sorted;
+  if (user&&s[0]) line = L.polyline([[user.lat,user.lng],[s[0].lat,s[0].lng]],{color:'#2f6bff',weight:2,dashArray:'6 8'}).addTo(map);
+  return s;
 }
-
 function choose(id){
-  selected = id;
-  const p = POSTAMATS.find(x=>x.id===id);
-  map.flyTo([p.lat,p.lng],15,{duration:.6});
-  render();
-  $('dest').textContent = 'Доставка в: '+p.name;
-  $('submit').disabled = !live;
+  selected=id; const p=POSTAMATS.find(x=>x.id===id);
+  map.flyTo([p.lat,p.lng],15,{duration:.6}); renderPostamats();
+  $('dest').textContent='Доставка в: '+p.name; $('submit').disabled=!live;
 }
-
 $('locate').onclick = () => {
   if (!navigator.geolocation) { $('status').textContent='Браузер не поддерживает геолокацию.'; return; }
   $('status').textContent='Определяем местоположение…';
   navigator.geolocation.getCurrentPosition(pos=>{
-    user = {lat:pos.coords.latitude,lng:pos.coords.longitude};
+    user={lat:pos.coords.latitude,lng:pos.coords.longitude};
     if (userMarker) map.removeLayer(userMarker);
-    userMarker = L.marker([user.lat,user.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16]})}).addTo(map);
-    const n = render()[0];
+    userMarker=L.marker([user.lat,user.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16]})}).addTo(map);
+    const n=renderPostamats()[0];
     map.fitBounds([[user.lat,user.lng],[n.lat,n.lng]],{padding:[60,60],maxZoom:15});
-    $('status').textContent='Ближайший постамат: '+n.name+', '+fmt(n.d)+'.';
-  },err=>{
-    $('status').textContent = err.code===1 ? 'Доступ к геолокации запрещён. Выберите постамат на карте.' : 'Не удалось определить местоположение.';
-  },{enableHighAccuracy:true,timeout:10000});
+    $('status').textContent='Ближайший постамат: '+n.name+', '+fmt(n.d)+'.'; choose(n.id);
+  },err=>{ $('status').textContent = err.code===1?'Доступ к геолокации запрещён. Выберите постамат на карте.':'Не удалось определить местоположение.'; },
+  {enableHighAccuracy:true,timeout:10000});
 };
 
-// ---- форма ----
-function renderPartner(){
-  const p = PARTNERS.find(x=>x.id===$('partner').value);
-  $('items').innerHTML = (p?.partner_items||[]).map(i=>
-    `<div class="row"><span>${esc(i.title)} · ${esc(i.price)}₸</span><input type="number" min="0" max="99" value="0" data-item="${esc(i.id)}"></div>`).join('');
-}
-$('kind').onchange = () => {
-  const intra = $('kind').value==='intracity';
-  $('intra').style.display = intra?'':'none';
-  $('inter').style.display = intra?'none':'flex';
-};
-$('partner').onchange = renderPartner;
-
+// ---- отправка заказа ----
 $('submit').onclick = async () => {
-  const kind = $('kind').value, p = POSTAMATS.find(x=>x.id===selected);
+  const p = POSTAMATS.find(x=>x.id===selected);
   $('result').innerHTML=''; $('submit').disabled=true;
   try {
     await ensureSession();
-    const items = [...document.querySelectorAll('[data-item]')]
-      .map(i=>({partner_item_id:i.dataset.item,quantity:Math.floor(+i.value||0)})).filter(i=>i.quantity>0);
+    const items = Object.entries(cart.items).map(([id,q])=>({partner_item_id:id,quantity:q}));
+    const intra = mode==='intracity';
     const {data,error} = await sb.rpc('create_delivery',{
-      p_kind:kind,
-      p_partner_id: kind==='intracity' ? $('partner').value : null,
-      p_items: kind==='intracity' ? items : null,
-      p_parcel: kind==='intercity' ? {origin_city:$('city').value,description:$('desc').value,weight_kg:$('weight').value||null} : {},
-      p_dest_complex_id:p.complex_id, p_dest_postamat_id:p.id,
-      p_phone:$('phone').value, p_note:$('note').value||null});
+      p_kind:mode, p_partner_id:intra?cart.partner:null, p_items:intra?items:null,
+      p_parcel:intra?{}:{origin_city:$('city').value,description:$('desc').value,weight_kg:$('weight').value||null},
+      p_dest_complex_id:p.complex_id, p_dest_postamat_id:p.id, p_phone:$('phone').value, p_note:$('note').value||null});
     if (error) throw error;
-    $('result').innerHTML = `<div class="ok">Заказ принят.<br>Номер: <b>${esc(data.tracking_number)}</b><br>
-      Код получения в постамате: <b>${esc(data.pickup_code)}</b>${data.priority?'<br><span class="tag" style="margin:0">приоритет</span>':''}</div>`;
-    loadMine();
-  } catch(e) {
-    $('result').innerHTML = `<div class="err">${esc(e.message||'Ошибка. Попробуйте ещё раз.')}</div>`;
-  } finally { $('submit').disabled = !selected; }
+    if (intra) { cart={partner:null,items:{}}; updateBar(); }
+    $('result').innerHTML=`<div class="ok">Заказ принят.<br>Номер: <b>${esc(data.tracking_number)}</b><br>Код получения в постамате: <b>${esc(data.pickup_code)}</b>${data.priority?'<br><span class="tag" style="margin:0">приоритет</span>':''}</div>`;
+  } catch(e) { $('result').innerHTML=`<div class="err">${esc(e.message||'Ошибка. Попробуйте ещё раз.')}</div>`; }
+  finally { $('submit').disabled=!selected||!live; }
 };
 
 // ---- мои доставки ----
@@ -224,46 +306,35 @@ async function loadMine(){
     await ensureSession();
     const {data,error} = await sb.from('deliveries').select('*').order('created_at',{ascending:false});
     if (error) throw error;
-    const q = $('q').value.trim().toUpperCase();
-    const rows = data.filter(d=>!q||d.tracking_number.includes(q));
-    $('mine').innerHTML = rows.length ? rows.map(d=>
-      `<div class="item" data-d="${esc(d.id)}"><div class="row"><b>${esc(d.tracking_number)}</b><span>${esc(STATUS[d.status]||d.status)}</span></div>
-       <small>Код получения: ${esc(d.pickup_code)}</small><div class="ev-box"></div></div>`).join('')
-      : '<div class="status">Пока нет доставок.</div>';
+    const q=$('q').value.trim().toUpperCase(), rows=data.filter(d=>!q||d.tracking_number.includes(q));
+    $('mine').innerHTML = rows.length ? rows.map(d=>`<div class="item" data-d="${esc(d.id)}"><div class="row"><b>${esc(d.tracking_number)}</b><span>${esc(STATUS[d.status]||d.status)}</span></div>
+      <small class="muted">Код получения: ${esc(d.pickup_code)}</small><div class="evbox"></div></div>`).join('') : '<div class="status">Пока нет доставок.</div>';
     document.querySelectorAll('#mine .item').forEach(el=>el.onclick=()=>showEvents(el,rows.find(r=>r.id===el.dataset.d)));
   } catch(e) { $('mine').innerHTML=`<div class="err">${esc(e.message)}</div>`; }
 }
 async function showEvents(el,d){
-  const box = el.querySelector('.ev-box');
-  const {data} = await sb.from('delivery_events').select('*').eq('delivery_id',d.id).order('created_at');
-  box.innerHTML = (data||[]).map(e=>`<div class="ev">${new Date(e.created_at).toLocaleString('ru-RU')} · ${esc(e.note||STATUS[e.status]||e.status)}</div>`).join('')
-    + (['Created','WaitingRobot'].includes(d.status) ? '<button class="ghost" style="margin-top:8px">Отменить</button>' : '');
-  const b = box.querySelector('button');
-  if (b) b.onclick = async ev => { ev.stopPropagation(); const {error}=await sb.rpc('cancel_delivery',{p_delivery_id:d.id}); if(error) alert(error.message); loadMine(); };
+  const box=el.querySelector('.evbox');
+  const {data}=await sb.from('delivery_events').select('*').eq('delivery_id',d.id).order('created_at');
+  box.innerHTML=(data||[]).map(e=>`<div class="ev">${new Date(e.created_at).toLocaleString('ru-RU')} · ${esc(e.note||STATUS[e.status]||e.status)}</div>`).join('')
+    +(['Created','WaitingRobot'].includes(d.status)?'<button class="ghost" style="margin-top:8px">Отменить</button>':'');
+  const b=box.querySelector('button');
+  if (b) b.onclick=async ev=>{ev.stopPropagation();const {error}=await sb.rpc('cancel_delivery',{p_delivery_id:d.id});if(error)alert(error.message);loadMine();};
 }
 $('q').oninput = loadMine;
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  $('tab-order').classList.toggle('hide',b.dataset.tab!=='order');
-  $('tab-track').classList.toggle('hide',b.dataset.tab!=='track');
-  if (b.dataset.tab==='track') loadMine();
-});
-
-// ---- загрузка данных ----
+// ---- старт ----
 (async()=>{
   if (live) {
     try {
       const [po,pa] = await Promise.all([
         sb.from('postamats').select('id,name,lat,lng,complex_id,residential_complexes(name)'),
-        sb.from('partners').select('id,name,type,partner_items(id,title,price)')]);
+        sb.from('partners').select('*,partner_items(*)').order('name')]);
       if (po.error) throw po.error; if (pa.error) throw pa.error;
       POSTAMATS = po.data.filter(p=>p.lat!=null).map(p=>({...p,name:(p.residential_complexes?.name?p.residential_complexes.name+' · ':'')+p.name}));
-      PARTNERS = pa.data;
-    } catch(e) { $('status').textContent='Не удалось загрузить данные: '+e.message; }
-  } else $('status').textContent='Демо-режим: заполните config.js, чтобы принимать заказы.';
-  $('partner').innerHTML = PARTNERS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  renderPartner(); drawMarkers(); render();
+      PARTNERS = pa.data.filter(p=>p.partner_items.length);
+    } catch(e) { $('partners').innerHTML=`<div class="err">Не удалось загрузить данные: ${esc(e.message)}</div>`; return; }
+  }
+  renderCats(); renderPartners();
 })();
 </script>
 </body>
